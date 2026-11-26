@@ -1,15 +1,11 @@
 import os
 import asyncio
 import requests
-import configparser
 from telethon import TelegramClient, events
 from translations import translations
+from utils.config import config
 
-# Read credentials from config.ini file
-config = configparser.ConfigParser()
-config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'config.ini')
-config.read(config_path)
-API_KEY = config.get('plugins', 'OpenWeatherMapKey')
+API_KEY = config.weather_api_key
 
 # Function to get weather info
 async def get_weather(city_name):

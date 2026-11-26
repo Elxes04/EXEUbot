@@ -1,20 +1,14 @@
 import os
 import re
 import commands.database as db
-import configparser
 from translations import translations
 from telethon import events
 from telethon.tl.functions.contacts import BlockRequest
 from telethon.tl.types import User
+from utils.config import config
 
-
-config = configparser.ConfigParser()
-config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'config.ini')
-config.read(config_path)
-
-
-limit_warning = int(config.get('whitelist', 'message_limit', fallback=3))
-whitelist_enabled = config.getboolean('whitelist', 'enabled', fallback=True)
+limit_warning = config.whitelist_message_limit
+whitelist_enabled = config.whitelist_enabled
 
 async def get_user_id(client, user_input):
     """Helper function to get user ID from various input formats"""

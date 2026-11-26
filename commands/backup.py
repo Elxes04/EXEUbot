@@ -1,19 +1,13 @@
 import os
-import configparser
 import json
 from telethon import TelegramClient, events
 from telethon.tl.functions.users import GetFullUserRequest
 from telethon.tl.functions.account import UpdateProfileRequest
 from telethon.tl.functions.photos import UploadProfilePhotoRequest
 from translations import translations
+from utils.config import config
 
-
-config_path = os.path.join(os.path.dirname(__file__), '..', 'config.ini')
-config_path = os.path.abspath(config_path)
-
-config = configparser.ConfigParser()
-config.read(config_path)
-backup_folder = config['var']['backup_dir']
+backup_folder = config.backup_dir
 
 
 # Restore and backup functions

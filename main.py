@@ -1,4 +1,3 @@
-import configparser
 import importlib
 import os
 import traceback
@@ -7,15 +6,22 @@ import signal
 import logging
 from translations import translations
 from telethon import TelegramClient, events
+from utils.config import config
 
 def load_commands(client):
     commands_folder = os.path.join(os.path.dirname(__file__), 'commands')
-    for filename in os.listdir(commands_folder):
+    loaded_count = 0
+    for filename in sorted(os.listdir(commands_folder)):
         if filename.endswith('.py') and filename != '__init__.py':
             module_name = f'commands.{filename[:-3]}'
-            module = importlib.import_module(module_name)
-            if hasattr(module, 'register'):
-                module.register(client)
+            try:
+                module = importlib.import_module(module_name)
+                if hasattr(module, 'register'):
+                    module.register(client)
+                    loaded_count += 1
+            except Exception as e:
+                logging.error(f"Failed to load command module {module_name}: {e}", exc_info=True)
+    logging.info(f"Loaded {loaded_count} command modules successfully.")
 
 def get_log_level(level_str: str):
     levels = {
@@ -28,13 +34,9 @@ def get_log_level(level_str: str):
     return levels.get(level_str.lower(), logging.INFO)
 
 async def main():
-    # Read data from config.ini file
-    config = configparser.ConfigParser()
-    config.read('config.ini')
-    api_id = config['telegram']['api_id']
-    api_hash = config['telegram']['api_hash']
-    backup_folder = config['var']['backup_dir']
-    log_channel = config['var']['log_level']
+    api_id = config.api_id
+    api_hash = config.api_hash
+    log_channel = config.log_level
 
     # Configure logging here (after reading config)
     logging.basicConfig(

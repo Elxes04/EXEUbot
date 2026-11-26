@@ -1,18 +1,21 @@
 import json
 import os
-import configparser
+from utils.config import config
 
 def load_language():
-    config = configparser.ConfigParser()
-    config.read('config.ini')
-    return config['language']['lang']
+    return config.language
 
 def load_translations(lang):
     translations_folder = os.path.join(os.path.dirname(__file__), 'translations')
     translations_file = os.path.join(translations_folder, f'{lang}.json')
     
     if not os.path.exists(translations_file):
-        raise FileNotFoundError(f"No translation file found for language: {lang}")
+        # Fall back to English if specified translation file does not exist
+        fallback_file = os.path.join(translations_folder, 'en.json')
+        if os.path.exists(fallback_file):
+            translations_file = fallback_file
+        else:
+            raise FileNotFoundError(f"No translation file found for language: {lang}")
     
     with open(translations_file, 'r', encoding='utf-8') as f:
         translations = json.load(f)
