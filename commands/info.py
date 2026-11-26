@@ -3,22 +3,30 @@ import speedtest
 import platform
 import humanize
 import os
+import asyncio
 from telethon import TelegramClient, events
 from translations import translations
 
 async def system_info(event):
     try:
         version_path = os.path.join(os.path.dirname(__file__), "../version.txt")
+        userbot_version = "Unknown"
         if os.path.exists(version_path):
             with open(version_path, 'r') as version_file:
                 userbot_version = version_file.read().strip()
 
-        cpu_usage = psutil.cpu_percent()
+        cpu_usage = await asyncio.to_thread(psutil.cpu_percent)
         memory = psutil.virtual_memory()
 
-        st = speedtest.Speedtest(secure=True)
-        server = st.get_best_server()
-        ping = int(server['latency'])
+        def measure_ping():
+            try:
+                st = speedtest.Speedtest(secure=True)
+                server = st.get_best_server()
+                return int(server['latency'])
+            except Exception:
+                return "N/A"
+
+        ping = await asyncio.to_thread(measure_ping)
 
         system_info = platform.uname()
         python_version = platform.python_version()

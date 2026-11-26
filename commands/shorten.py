@@ -1,4 +1,5 @@
 from telethon import TelegramClient, events
+import asyncio
 import requests
 import re
 import json
@@ -14,7 +15,7 @@ async def shorten_url(event):
         try:
             
             api_url = "https://tinyurl.com/api-create.php?url=" + url_to_shorten
-            response = requests.get(api_url)
+            response = await asyncio.to_thread(requests.get, api_url, timeout=10)
             if response.status_code == 200:
                 shortened_url = response.text
                 await event.edit(translations["url_shortened"].format(shortened_url=shortened_url))

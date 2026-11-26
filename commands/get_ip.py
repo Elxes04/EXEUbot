@@ -1,3 +1,4 @@
+import asyncio
 from telethon import events
 from ipwhois import IPWhois
 
@@ -6,7 +7,7 @@ async def get_ip_info(event, client):
     if len(command_args) == 2:
         target_ip = command_args[1]
         try:
-            ip_info = IPWhois(target_ip).lookup_rdap()
+            ip_info = await asyncio.to_thread(lambda: IPWhois(target_ip).lookup_rdap())
             output = f'IP/Domain info for {target_ip}:\n\n'
             output += f'IP Range: {ip_info["network"]["cidr"]}\n'
             output += f'Country: {ip_info["asn_country_code"]}\n'

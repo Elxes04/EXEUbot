@@ -2,6 +2,7 @@ import re
 import asyncio
 import json
 from telethon import events
+from telethon.errors import FloodWaitError
 from translations import translations
 
 def register(client):
@@ -32,15 +33,35 @@ def register(client):
             # Initial message
             message = await event.reply(translations["timer_started"].format(reason=reason, countdown_time=countdown_time))
 
-            # Countdown logic
+            # Countdown logic with adaptive interval to prevent FloodWaitError
             while countdown_time > 0:
-                countdown_time -= 1
+                if countdown_time > 60:
+                    step = 15
+                elif countdown_time > 15:
+                    step = 5
+                elif countdown_time > 5:
+                    step = 2
+                else:
+                    step = 1
+
+                step = min(step, countdown_time)
+                countdown_time -= step
+                await asyncio.sleep(step)
+
                 time_display = format_time(countdown_time)
-                await message.edit(translations["timer_running"].format(reason=reason, time_display=time_display))
-                await asyncio.sleep(1)
+                try:
+                    await message.edit(translations["timer_running"].format(reason=reason, time_display=time_display))
+                except FloodWaitError as e:
+                    await asyncio.sleep(e.seconds + 1)
+                except Exception:
+                    pass
 
             # Timer finished
-            await message.edit(translations["timer_finished"].format(reason=reason))
+            try:
+                await message.edit(translations["timer_finished"].format(reason=reason))
+            except FloodWaitError as e:
+                await asyncio.sleep(e.seconds + 1)
+                await message.edit(translations["timer_finished"].format(reason=reason))
 
         except Exception as e:
             await event.reply(translations["error_occurred"].format(error=str(e)))

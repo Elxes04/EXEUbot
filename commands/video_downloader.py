@@ -1,4 +1,5 @@
 import os
+import asyncio
 import subprocess
 from telethon import TelegramClient, events
 import yt_dlp as youtube_dl
@@ -55,7 +56,7 @@ async def download_video(event, url):
         use_cookies = os.path.exists(cookies_path) and os.path.getsize(cookies_path) > 0
 
         # Check if ffmpeg is available
-        ffmpeg_available = check_ffmpeg()
+        ffmpeg_available = await asyncio.to_thread(check_ffmpeg)
 
         ydl_opts = {
             'outtmpl': os.path.join(downloads_dir, '%(title)s.%(ext)s'),
@@ -88,10 +89,10 @@ async def download_video(event, url):
             ydl_opts['cookiefile'] = cookies_path
 
         with youtube_dl.YoutubeDL(ydl_opts) as ydl:
-            # Extract video info first, without downloading
+            # Extract video info first, without downloading (run in thread)
             try:
                 print(f"DEBUG: Extracting info for URL: {url}")
-                info_dict = ydl.extract_info(url, download=False)
+                info_dict = await asyncio.to_thread(ydl.extract_info, url, download=False)
                 print(f"DEBUG: Info dict extracted: {info_dict is not None}")
             except Exception as e:
                 print(f"DEBUG: Error extracting info: {str(e)}")
@@ -106,10 +107,10 @@ async def download_video(event, url):
             video_title = info_dict.get('title', 'video')
             print(f"DEBUG: Video title: {video_title}")
 
-            # Start the actual download
+            # Start the actual download (run in thread to not block event loop)
             try:
                 print("DEBUG: Starting download...")
-                ydl.download([url])
+                await asyncio.to_thread(ydl.download, [url])
                 print("DEBUG: Download completed")
             except Exception as e:
                 print(f"DEBUG: Error during download: {str(e)}")
@@ -120,7 +121,7 @@ async def download_video(event, url):
             file_path = None
             try:
                 print("DEBUG: Preparing filename...")
-                expected_filename = ydl.prepare_filename(info_dict)
+                expected_filename = await asyncio.to_thread(ydl.prepare_filename, info_dict)
                 print(f"DEBUG: Expected filename: {expected_filename}")
                 if expected_filename and os.path.exists(expected_filename):
                     file_path = expected_filename

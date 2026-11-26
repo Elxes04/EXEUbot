@@ -1,4 +1,5 @@
 import os
+import asyncio
 import requests
 import configparser
 from telethon import TelegramClient, events
@@ -14,7 +15,10 @@ API_KEY = config.get('plugins', 'OpenWeatherMapKey')
 async def get_weather(city_name):
     base_url = "http://api.openweathermap.org/data/2.5/weather?"
     complete_url = f"{base_url}q={city_name}&appid={API_KEY}&units=metric"
-    response = requests.get(complete_url)
+    try:
+        response = await asyncio.to_thread(requests.get, complete_url, timeout=10)
+    except Exception:
+        return translations.get('city_not_found', 'City not found')
 
     if response.status_code == 200:
         data = response.json()
