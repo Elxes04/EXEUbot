@@ -5,6 +5,7 @@ from telethon import TelegramClient, events
 import yt_dlp as youtube_dl
 from translations import translations
 from urllib.parse import urlparse, parse_qs
+from utils.config import config
 
 def check_ffmpeg():
     """Check if ffmpeg is installed on the system"""
@@ -50,38 +51,36 @@ async def download_video(event, url):
         # Clean the URL before passing it to yt-dlp
         url = clean_url(url.strip())
 
-        # Create downloads directory if it doesn't exist
-        downloads_dir = os.path.join(os.path.dirname(__file__), '..', 'downloads')
-        os.makedirs(downloads_dir, exist_ok=True)
+        # Load downloader preferences from config
+        downloads_dir = config.downloader_dir
+        convert_to_mp4 = config.downloader_convert_to_mp4
+        max_res = config.downloader_max_resolution
+        keep_downloaded = config.downloader_keep_downloaded
 
         # Path to the cookies file
         cookies_path = os.path.join(os.path.dirname(__file__), '..', 'cookies', 'cookies.txt')
-
-        # Check if cookies file exists and is not empty
         use_cookies = os.path.exists(cookies_path) and os.path.getsize(cookies_path) > 0
 
         # Check if ffmpeg is available
         ffmpeg_available = await asyncio.to_thread(check_ffmpeg)
 
+        format_selector = f"bestvideo[height<={max_res}]+bestaudio/best[height<={max_res}]/best"
+
         ydl_opts = {
             'outtmpl': os.path.join(downloads_dir, '%(title)s.%(ext)s'),
-            'format': 'bestvideo[height<=1080]+bestaudio/best[height<=1080]/best',  # Supports both merged DASH & progressive
+            'format': format_selector,
             'noplaylist': True,
             'ignoreerrors': False,
             'no_warnings': False,
-            'extractaudio': False,
-            'audioformat': 'mp3',
             'prefer_ffmpeg': ffmpeg_available,
-            'keepvideo': True,
-            'writesubtitles': False,
-            'writeautomaticsub': False,
             'nocheckcertificate': True,
             'geo_bypass': True,
             'postprocessors': [],
         }
 
-        # Add post-processor for ffmpeg if available
-        if ffmpeg_available:
+        # If MP4 conversion is requested and FFmpeg is available, remux/convert to MP4
+        if ffmpeg_available and convert_to_mp4:
+            ydl_opts['merge_output_format'] = 'mp4'
             ydl_opts['postprocessors'].append({
                 'key': 'FFmpegVideoConvertor',
                 'preferedformat': 'mp4',
@@ -92,14 +91,14 @@ async def download_video(event, url):
             ydl_opts['cookiefile'] = cookies_path
 
         with youtube_dl.YoutubeDL(ydl_opts) as ydl:
-            # Extract video info first, without downloading (run in thread)
+            # Extract video info and download (run in thread to not block event loop)
             try:
-                print(f"DEBUG: Extracting info for URL: {url}")
-                info_dict = await asyncio.to_thread(ydl.extract_info, url, download=False)
+                print(f"DEBUG: Extracting and downloading URL: {url}")
+                info_dict = await asyncio.to_thread(ydl.extract_info, url, download=True)
                 print(f"DEBUG: Info dict extracted: {info_dict is not None}")
             except Exception as e:
-                print(f"DEBUG: Error extracting info: {str(e)}")
-                await event.reply(translations['error_downloading_video'].format(error=f"Error extracting info: {str(e)}"))
+                print(f"DEBUG: Error during download: {str(e)}")
+                await event.reply(translations['error_downloading_video'].format(error=f"Error downloading: {str(e)}"))
                 return
 
             if not info_dict:
@@ -110,46 +109,44 @@ async def download_video(event, url):
             video_title = info_dict.get('title', 'video')
             print(f"DEBUG: Video title: {video_title}")
 
-            # Start the actual download (run in thread to not block event loop)
-            try:
-                print("DEBUG: Starting download...")
-                await asyncio.to_thread(ydl.download, [url])
-                print("DEBUG: Download completed")
-            except Exception as e:
-                print(f"DEBUG: Error during download: {str(e)}")
-                await event.reply(translations['error_downloading_video'].format(error=f"Error downloading: {str(e)}"))
-                return
-
-            # Try to locate the downloaded file
+            # Locate the exact downloaded file
             file_path = None
-            try:
-                print("DEBUG: Preparing filename...")
-                expected_filename = await asyncio.to_thread(ydl.prepare_filename, info_dict)
-                print(f"DEBUG: Expected filename: {expected_filename}")
-                if expected_filename and os.path.exists(expected_filename):
-                    file_path = expected_filename
-                    print(f"DEBUG: File found at expected path: {file_path}")
-                else:
-                    print(f"DEBUG: File not found at expected path: {expected_filename}")
-            except Exception as e:
-                print(f"DEBUG: Error preparing filename: {str(e)}")
-                import traceback
-                traceback.print_exc()
+            req_downloads = info_dict.get('requested_downloads')
+            if req_downloads and isinstance(req_downloads, list) and req_downloads[0].get('filepath'):
+                candidate = req_downloads[0]['filepath']
+                if os.path.exists(candidate):
+                    file_path = candidate
+                    print(f"DEBUG: Found file via requested_downloads: {file_path}")
 
-            # If the expected filename was not found, search manually in downloads directory
+            if not file_path and info_dict.get('_filename') and os.path.exists(info_dict['_filename']):
+                file_path = info_dict['_filename']
+                print(f"DEBUG: Found file via _filename: {file_path}")
+
             if not file_path:
-                print("DEBUG: Searching for video files in downloads directory...")
                 try:
-                    for filename in os.listdir(downloads_dir):
-                        print(f"DEBUG: Found file: {filename}")
-                        if filename.endswith(('.mp4', '.webm', '.mkv', '.avi', '.mov')):
-                            file_path = os.path.join(downloads_dir, filename)
-                            print(f"DEBUG: Video file found: {file_path}")
+                    expected = ydl.prepare_filename(info_dict)
+                    base, _ = os.path.splitext(expected)
+                    for ext in ('.mp4', '.webm', '.mkv', '.avi', '.mov'):
+                        if os.path.exists(base + ext):
+                            file_path = base + ext
+                            print(f"DEBUG: Found file via prepare_filename variant: {file_path}")
                             break
                 except Exception as e:
-                    print(f"DEBUG: Error searching for video files: {str(e)}")
-                    import traceback
-                    traceback.print_exc()
+                    print(f"DEBUG: Error checking prepare_filename: {str(e)}")
+
+            # Fallback: search newest video file in downloads directory
+            if not file_path and os.path.exists(downloads_dir):
+                try:
+                    candidates = [
+                        os.path.join(downloads_dir, f)
+                        for f in os.listdir(downloads_dir)
+                        if f.endswith(('.mp4', '.webm', '.mkv', '.avi', '.mov'))
+                    ]
+                    if candidates:
+                        file_path = max(candidates, key=os.path.getmtime)
+                        print(f"DEBUG: Found newest file in downloads dir: {file_path}")
+                except Exception as e:
+                    print(f"DEBUG: Error searching downloads dir: {str(e)}")
 
         # Final check for file existence
         print(f"DEBUG: Final file_path: {file_path}")
@@ -159,14 +156,18 @@ async def download_video(event, url):
             try:
                 print("DEBUG: Sending file...")
                 await event.reply(translations['video_downloaded_successfully'].format(video_title=video_title))
+                is_mp4 = file_path.lower().endswith('.mp4')
                 await event.client.send_file(
                     event.chat_id,
                     file_path,
                     caption=f"{translations['video'].format(video_title=video_title)}",
-                    supports_streaming=True
+                    supports_streaming=is_mp4
                 )
-                os.remove(file_path)
-                print("DEBUG: File sent and removed successfully")
+                if not keep_downloaded:
+                    os.remove(file_path)
+                    print("DEBUG: File sent and removed successfully")
+                else:
+                    print(f"DEBUG: File kept on disk at {file_path}")
             except Exception as e:
                 print(f"DEBUG: Error sending file: {str(e)}")
                 await event.reply(translations['error_downloading_video'].format(error=f"Error sending file: {str(e)}"))

@@ -61,4 +61,36 @@ class Config:
     def weather_api_key(self) -> str:
         return os.getenv("OPENWEATHER_API_KEY") or self.parser.get('plugins', 'OpenWeatherMapKey', fallback="")
 
+    @property
+    def downloader_convert_to_mp4(self) -> bool:
+        env = os.getenv("DOWNLOADER_CONVERT_TO_MP4")
+        if env is not None:
+            return env.lower() in ("true", "1", "yes")
+        return self.parser.getboolean('downloader', 'convert_to_mp4', fallback=True)
+
+    @property
+    def downloader_max_resolution(self) -> int:
+        env = os.getenv("DOWNLOADER_MAX_RESOLUTION")
+        if env is not None:
+            try:
+                return int(env)
+            except ValueError:
+                pass
+        return self.parser.getint('downloader', 'max_resolution', fallback=1080)
+
+    @property
+    def downloader_keep_downloaded(self) -> bool:
+        env = os.getenv("DOWNLOADER_KEEP_DOWNLOADED")
+        if env is not None:
+            return env.lower() in ("true", "1", "yes")
+        return self.parser.getboolean('downloader', 'keep_downloaded', fallback=False)
+
+    @property
+    def downloader_dir(self) -> str:
+        val = os.getenv("DOWNLOADS_DIR") or self.parser.get('downloader', 'downloads_dir', fallback="downloads")
+        p = Path(val)
+        abs_path = p if p.is_absolute() else BASE_DIR / p
+        os.makedirs(abs_path, exist_ok=True)
+        return str(abs_path)
+
 config = Config()

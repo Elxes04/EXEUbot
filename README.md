@@ -42,7 +42,7 @@ cp config.ini.example config.ini  # Fill in your api_id and api_hash
 poetry run python main.py
 ```
 
-### Environment Variables
+### Environment Variables & Downloader Options
 
 EXEUbot supports standard `.ini` configuration as well as modern environment variables (great for Docker, Nix, and systemd):
 - `TELEGRAM_API_ID` & `TELEGRAM_API_HASH`: Telegram API credentials from https://my.telegram.org
@@ -50,6 +50,9 @@ EXEUbot supports standard `.ini` configuration as well as modern environment var
 - `BOT_LANG` or `LANG_BOT`: Userbot interface language (e.g. `en`, `it`, `de`, `es`, `fr`, `ru`, `uk`, `pl`)
 - `WHITELIST_ENABLED` & `WHITELIST_LIMIT`: Spam protection settings
 - `OPENWEATHER_API_KEY`: OpenWeatherMap API key for `.wt`
+- `DOWNLOADER_CONVERT_TO_MP4`: Set `True` to convert/remux downloaded media to MP4 for Telegram native streaming, or `False` to send as-is (e.g. WebM)
+- `DOWNLOADER_MAX_RESOLUTION`: Maximum resolution height in pixels (e.g. `1080`, `720`)
+- `DOWNLOADER_KEEP_DOWNLOADED`: Set `True` to keep files in `downloads/` or `False` to delete after sending
 
 Type `.help` in any chat to view the interactive commands menu!
 

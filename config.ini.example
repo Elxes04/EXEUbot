@@ -18,3 +18,19 @@ message_limit = 3
 
 [plugins]
 OpenWeatherMapKey = XXXXXXXXX
+
+[downloader]
+# Convert downloaded videos to MP4 using FFmpeg (True/False)
+# If True, videos (e.g. WebM, MKV) are converted/remuxed to MP4 for native Telegram streaming.
+# If False, videos are sent in their original downloaded format (e.g. WebM).
+convert_to_mp4 = True
+
+# Maximum video resolution in pixels (e.g. 720, 1080, 1440, 2160)
+max_resolution = 1080
+
+# Keep downloaded video files on disk after sending to Telegram (True/False)
+# If False, files are deleted after sending to conserve disk space.
+keep_downloaded = False
+
+# Relative or absolute directory path to save downloads
+downloads_dir = downloads
