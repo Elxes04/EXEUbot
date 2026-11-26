@@ -2,11 +2,11 @@
 *.ini
 *.session
 *.log
-*.pyc
 __pycache__/
 config.ini
 cookies/cookies.txt
 commands/sched.py
 commands/music_downloader.py
 downloads/
-config.ini
+databases/
+.vscode/

@@ -1,8 +1,8 @@
 [telegram]
 # They can be found here: https://my.telegram.org
 # Read the wiki for further informations on how to get those values, if you haven't
-api_id =
-api_hash =
+api_id = 
+api_hash = 
 
 [var]
 # Log types: debug, info, warn, error

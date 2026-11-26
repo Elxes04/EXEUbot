@@ -77,13 +77,11 @@ async def revert_info(event, client, backup_folder):
         await event.reply(translations["restore_error"].format(error=str(e)))
 
 
-def register(client, backup_folder):
-    @client.on(events.NewMessage(pattern=r'^\.revert$', outgoing=True))
-    async def handler(event):
-        await revert_info(event, client, backup_folder)
-
-
 def register(client):
     @client.on(events.NewMessage(pattern=r'^\.backup$', outgoing=True))
-    async def handler(event):
+    async def backup_handler(event):
         await backup_info(event, client, backup_folder)
+
+    @client.on(events.NewMessage(pattern=r'^\.revert$', outgoing=True))
+    async def revert_handler(event):
+        await revert_info(event, client, backup_folder)

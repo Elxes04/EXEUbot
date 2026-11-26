@@ -7,7 +7,7 @@ async def delete_log(event):
         log_file_path = os.path.join(os.path.dirname(__file__), '..', 'userbot.log')
         if os.path.exists(log_file_path):
             os.remove(log_file_path)
-            await event.respond(translations['dellog_successfully"'])
+            await event.respond(translations['dellog_successfully'])
         else:
             await event.respond(translations['dellog_missing'])
     except Exception as e:

@@ -46,6 +46,14 @@ async def main():
 
     client = TelegramClient('session_name', api_id, api_hash)
 
+    # Set up graceful shutdown handlers for signals if supported
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            loop.add_signal_handler(sig, lambda: asyncio.create_task(shutdown(client)))
+        except (NotImplementedError, AttributeError):
+            pass
+
     try:
         await client.start()
         load_commands(client)
@@ -56,11 +64,17 @@ async def main():
     except Exception as e:
         logging.error("Unhandled exception", exc_info=True)
         logging.error(translations['error_occurred'].format(error=str(e)))
+    finally:
+        if client.is_connected():
+            await client.disconnect()
 
-def handle_signal(signum, frame):
-    logging.info(translations['abort_signal_received'])
-    asyncio.get_event_loop().stop()
+async def shutdown(client):
+    logging.info(translations.get('abort_signal_received', 'Abort signal received. Closing the Userbot…'))
+    if client.is_connected():
+        await client.disconnect()
 
 if __name__ == '__main__':
-    signal.signal(signal.SIGINT, handle_signal)
-    asyncio.run(main())
+    try:
+        asyncio.run(main())
+    except KeyboardInterrupt:
+        pass
