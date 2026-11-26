@@ -1,4 +1,4 @@
-﻿![banner](assets/banner.jpeg)
+![banner](assets/banner.jpeg)
 
 <a href="https://polar.sh/EXE-Official/EXEUbot"><img src="https://polar.sh/embed/seeks-funding-shield.svg?org=EXE-Official&repo=EXEUbot" alt="Seek Funding Shield"/></a>
 ![GitHub Repo stars](https://img.shields.io/github/stars/EXE-Official/EXEUbot)

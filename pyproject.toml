@@ -20,7 +20,7 @@ urllib3 = "^2.2.2"
 tqdm = "^4.66.5"
 Faker = "^26.1.0"
 qrcode = "^7.4.2"
-yt-dlp = "^2024.12.13"
+yt-dlp = "^2026.11.23"
 ffmpeg-python = "^0.2.0"
 
 [tool.poetry.group.dev.dependencies]

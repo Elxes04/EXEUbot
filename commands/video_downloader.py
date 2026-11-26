@@ -17,19 +17,24 @@ def check_ffmpeg():
 
 def clean_url(url: str) -> str:
     """
-    Clean YouTube URLs from unnecessary parameters (&t=, &list=, etc.)
+    Clean YouTube URLs from unnecessary parameters (&t=, &list=, &is=, etc.)
     Returns a minimal valid URL (only watch?v=VIDEO_ID).
     """
     try:
         parsed = urlparse(url)
         if "youtube.com" in parsed.netloc or "youtu.be" in parsed.netloc:
+            # Handle YouTube Shorts: /shorts/VIDEO_ID
+            if "/shorts/" in parsed.path:
+                short_id = parsed.path.split("/shorts/")[1].split("/")[0].split("?")[0]
+                return f"https://www.youtube.com/watch?v={short_id}"
             qs = parse_qs(parsed.query)
             if "v" in qs:
                 # Build clean URL with only the video ID
                 return f"https://www.youtube.com/watch?v={qs['v'][0]}"
             # Handle short links like https://youtu.be/VIDEO_ID
             if parsed.netloc == "youtu.be":
-                return f"https://www.youtube.com/watch?v={parsed.path.strip('/')}"
+                video_id = parsed.path.strip('/').split("?")[0]
+                return f"https://www.youtube.com/watch?v={video_id}"
         return url.strip()
     except Exception:
         return url.strip()
@@ -60,7 +65,7 @@ async def download_video(event, url):
 
         ydl_opts = {
             'outtmpl': os.path.join(downloads_dir, '%(title)s.%(ext)s'),
-            'format': 'best[height<=1080]/best',  # Choose best format up to 1080p
+            'format': 'bestvideo[height<=1080]+bestaudio/best[height<=1080]/best',  # Supports both merged DASH & progressive
             'noplaylist': True,
             'ignoreerrors': False,
             'no_warnings': False,
@@ -72,8 +77,6 @@ async def download_video(event, url):
             'writeautomaticsub': False,
             'nocheckcertificate': True,
             'geo_bypass': True,
-            'geo_bypass_country': 'IT',
-            'geo_bypass_ip_block': '1.1.1.1',
             'postprocessors': [],
         }
 
