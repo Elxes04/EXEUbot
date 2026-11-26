@@ -21,7 +21,37 @@ A free and open-source Telegram userbot based on Telethon and fully modular.
 
 ## Installation & Configuration
 
-See the [Wiki](https://github.com/EXE-Official/EXEUbot/wiki/Installation) for installation instructions.
+See the [Wiki](https://github.com/EXE-Official/EXEUbot/wiki/Installation) for general installation instructions.
+
+### Quick Setup with Nix (Recommended)
+
+If you use Nix or NixOS, development environments are provided out of the box with Python 3.11, Poetry, FFmpeg, and native build dependencies:
+
+```bash
+# Classic Nix
+nix-shell
+
+# Nix Flakes
+nix develop
+```
+
+Once in the shell:
+```bash
+poetry install
+cp config.ini.example config.ini  # Fill in your api_id and api_hash
+poetry run python main.py
+```
+
+### Environment Variables
+
+EXEUbot supports standard `.ini` configuration as well as modern environment variables (great for Docker, Nix, and systemd):
+- `TELEGRAM_API_ID` & `TELEGRAM_API_HASH`: Telegram API credentials from https://my.telegram.org
+- `LOG_LEVEL`: Logging verbosity (`debug`, `info`, `warn`, `error`)
+- `BOT_LANG` or `LANG_BOT`: Userbot interface language (e.g. `en`, `it`, `de`, `es`, `fr`, `ru`, `uk`, `pl`)
+- `WHITELIST_ENABLED` & `WHITELIST_LIMIT`: Spam protection settings
+- `OPENWEATHER_API_KEY`: OpenWeatherMap API key for `.wt`
+
+Type `.help` in any chat to view the interactive commands menu!
 
 
 ## Features

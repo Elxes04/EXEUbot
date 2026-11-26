@@ -8,7 +8,7 @@ readme = "README.md"
 package-mode = false
 
 [tool.poetry.dependencies]
-python = "^3.9"
+python = "^3.11"
 ipwhois = "^1.2.0"
 Telethon = "^1.36.0"
 cryptg = "^0.4.0"
@@ -23,6 +23,13 @@ qrcode = "^7.4.2"
 yt-dlp = "^2024.12.13"
 ffmpeg-python = "^0.2.0"
 
+[tool.poetry.group.dev.dependencies]
+ruff = "^0.8.0"
+pytest = "^8.0.0"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
 
 [build-system]
 requires = ["poetry-core"]
