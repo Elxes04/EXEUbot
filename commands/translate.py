@@ -4,6 +4,7 @@ import requests
 import re
 from telethon import events
 from utils.config import config
+from translations import translations
 
 async def translate_text(text: str, target_lang: str):
     def _request():
@@ -85,20 +86,16 @@ async def handle_translate(event, client):
             content = reply.raw_text
 
     if not content:
-        await event.edit("⚠️ Please provide text or reply to a message to translate.\n\nUsage: `.tr [lang_code] [text]`")
+        await event.edit(translations['tr_usage'])
         return
 
-    await event.edit("🌐 **Translating...**")
+    await event.edit(translations['tr_translating'])
 
     try:
         translated, src = await translate_text(content, target_lang)
-        await event.edit(
-            f"🌐 **Translation ({src.upper()} ➔ {target_lang.upper()})**\n"
-            f"━━━━━━━━━━━━━━━━━━━━\n"
-            f"{translated}"
-        )
+        await event.edit(translations['tr_header'].format(src=src.upper(), target=target_lang.upper(), translated=translated))
     except Exception as e:
-        await event.edit(f"❌ Translation failed: {str(e)}")
+        await event.edit(translations['tr_failed'].format(error=str(e)))
 
 def register(client):
     @client.on(events.NewMessage(pattern=r'^\.tr(?:\s+[\s\S]+)?$', outgoing=True))

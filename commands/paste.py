@@ -1,6 +1,7 @@
 import asyncio
 import requests
 from telethon import events
+from translations import translations
 
 async def create_paste(content: str) -> str:
     def _upload():
@@ -42,20 +43,16 @@ async def paste_handler(event, client):
                         content = data.decode('latin-1', errors='replace')
 
     if not content:
-        await event.edit("⚠️ Please provide text or reply to a message/file to paste.")
+        await event.edit(translations['paste_no_text'])
         return
 
-    await event.edit("📋 **Uploading to pastebin...**")
+    await event.edit(translations['paste_uploading'])
 
     try:
         url = await create_paste(content)
-        await event.edit(
-            f"📋 **Pasted successfully!**\n\n"
-            f"🔗 **URL:** {url}\n"
-            f"📄 **Raw:** {url}/raw"
-        )
+        await event.edit(translations['paste_success'].format(url=url))
     except Exception as e:
-        await event.edit(f"❌ Failed to create paste: {str(e)}")
+        await event.edit(translations['paste_error'].format(error=str(e)))
 
 def register(client):
     @client.on(events.NewMessage(pattern=r'^\.paste(?:\s+[\s\S]+)?$', outgoing=True))

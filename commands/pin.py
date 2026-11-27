@@ -1,9 +1,10 @@
 from telethon import events
 from telethon.errors import ChatAdminRequiredError
+from translations import translations
 
 async def pin_message(event, client):
     if not event.reply_to_msg_id:
-        await event.edit("⚠️ Reply to a message to pin it.")
+        await event.edit(translations['reply_to_pin'])
         return
 
     try:
@@ -12,10 +13,10 @@ async def pin_message(event, client):
         silent = len(args) > 1 and args[1].lower() == "silent"
 
         await client.pin_message(event.chat_id, reply_msg.id, notify=not silent)
-        mode_str = " (silently)" if silent else ""
-        await event.edit(f"📌 **Message pinned successfully{mode_str}!**")
+        msg = translations['message_pinned_silently'] if silent else translations['message_pinned']
+        await event.edit(msg)
     except ChatAdminRequiredError:
-        await event.edit("❌ You don't have admin permissions to pin messages in this chat.")
+        await event.edit(translations['pin_permission_error'])
     except Exception as e:
         await event.edit(f"❌ Error pinning message: {str(e)}")
 
@@ -26,16 +27,16 @@ async def unpin_message(event, client):
 
         if unpin_all:
             await client.unpin_message(event.chat_id)
-            await event.edit("📌 **All pinned messages unpinned successfully!**")
+            await event.edit(translations['all_messages_unpinned'])
         elif event.reply_to_msg_id:
             reply_msg = await event.get_reply_message()
             await client.unpin_message(event.chat_id, reply_msg.id)
-            await event.edit("📌 **Message unpinned successfully!**")
+            await event.edit(translations['message_unpinned'])
         else:
             await client.unpin_message(event.chat_id)
-            await event.edit("📌 **Latest pinned message unpinned successfully!**")
+            await event.edit(translations['latest_message_unpinned'])
     except ChatAdminRequiredError:
-        await event.edit("❌ You don't have admin permissions to unpin messages in this chat.")
+        await event.edit(translations['unpin_permission_error'])
     except Exception as e:
         await event.edit(f"❌ Error unpinning message: {str(e)}")
 
