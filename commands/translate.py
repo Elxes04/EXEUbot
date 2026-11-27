@@ -3,7 +3,7 @@ import urllib.parse
 import requests
 import re
 from telethon import events
-from utils.config import config
+from utils.config import config, command_pattern
 from translations import translations
 
 async def translate_text(text: str, target_lang: str):
@@ -62,7 +62,10 @@ async def translate_text(text: str, target_lang: str):
 
 async def handle_translate(event, client):
     raw = event.text.strip()
-    match = re.match(r'^\.tr(?:\s+([a-zA-Z]{2,5}))?(?:\s+([\s\S]+))?$', raw)
+    match = re.match(
+        r'^' + re.escape(config.command_prefix) + r'tr(?:\s+([a-zA-Z]{2,5}))?(?:\s+([\s\S]+))?$',
+        raw
+    )
 
     first_arg = match.group(1) if match else None
     rest_text = match.group(2) if match else None
@@ -98,6 +101,6 @@ async def handle_translate(event, client):
         await event.edit(translations['tr_failed'].format(error=str(e)))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.tr(?:\s+[\s\S]+)?$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"tr(?:\s+[\s\S]+)?"), outgoing=True))
     async def handler(event):
         await handle_translate(event, client)

@@ -4,13 +4,17 @@ import json
 from telethon import events
 from telethon.errors import FloodWaitError
 from translations import translations
+from utils.config import config, command_pattern
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.timer (\d+)([hms]) (.+)', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"timer (\d+)([hms]) (.+)", r""), outgoing=True))
     async def timer_handler(event):
         try:
             # Parsing the command
-            match = re.match(r'^\.timer (\d+)([hms]) (.+)', event.text)
+            match = re.match(
+                r'^' + re.escape(config.command_prefix) + r'timer (\d+)([hms]) (.+)',
+                event.text
+            )
             if not match:
                 await event.reply(translations["invalid_command_format"])
                 return

@@ -8,6 +8,8 @@ api_hash =
 # Log types: debug, info, warn, error
 log_level = info
 backup_dir = backup
+# Prefix used by userbot commands (default: .)
+prefix = .
 
 [language]
 lang = en

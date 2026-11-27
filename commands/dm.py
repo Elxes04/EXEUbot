@@ -2,6 +2,7 @@ import re
 from telethon import events
 from telethon.tl.types import User
 from translations import translations
+from utils.config import command_pattern
 
 async def send_dm(event, client):
     try:
@@ -46,6 +47,6 @@ async def send_dm(event, client):
         print(f"Error in send_dm: {str(e)}")
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.dm\s+\S+\s+.+$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"dm\s+\S+\s+.+"), outgoing=True))
     async def handler(event):
         await send_dm(event, client)

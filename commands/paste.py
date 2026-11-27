@@ -2,6 +2,7 @@ import asyncio
 import requests
 from telethon import events
 from translations import translations
+from utils.config import command_pattern
 
 async def create_paste(content: str) -> str:
     def _upload():
@@ -55,6 +56,6 @@ async def paste_handler(event, client):
         await event.edit(translations['paste_error'].format(error=str(e)))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.paste(?:\s+[\s\S]+)?$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"paste(?:\s+[\s\S]+)?"), outgoing=True))
     async def handler(event):
         await paste_handler(event, client)

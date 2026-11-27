@@ -6,6 +6,7 @@ import os
 import asyncio
 from telethon import TelegramClient, events
 from translations import translations
+from utils.config import command_pattern
 
 async def system_info(event):
     try:
@@ -53,6 +54,6 @@ async def system_info(event):
         print(str(e))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.info$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"info"), outgoing=True))
     async def handler(event):
         await system_info(event)

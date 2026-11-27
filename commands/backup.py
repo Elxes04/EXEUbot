@@ -5,7 +5,7 @@ from telethon.tl.functions.users import GetFullUserRequest
 from telethon.tl.functions.account import UpdateProfileRequest
 from telethon.tl.functions.photos import UploadProfilePhotoRequest
 from translations import translations
-from utils.config import config
+from utils.config import config, command_pattern
 
 backup_folder = config.backup_dir
 
@@ -72,10 +72,10 @@ async def revert_info(event, client, backup_folder):
 
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.backup$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"backup"), outgoing=True))
     async def backup_handler(event):
         await backup_info(event, client, backup_folder)
 
-    @client.on(events.NewMessage(pattern=r'^\.revert$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"revert"), outgoing=True))
     async def revert_handler(event):
         await revert_info(event, client, backup_folder)

@@ -5,7 +5,7 @@ from translations import translations
 from telethon import events
 from telethon.tl.functions.contacts import BlockRequest
 from telethon.tl.types import User
-from utils.config import config
+from utils.config import config, command_pattern
 
 limit_warning = config.whitelist_message_limit
 whitelist_enabled = config.whitelist_enabled
@@ -36,7 +36,7 @@ def register(client):
 
     db.initialize_database()
 
-    @client.on(events.NewMessage(pattern=r'^\.addwl(?: |$)(.*)', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"addwl(?: |$)(.*)", r""), outgoing=True))
     async def add_whitelist(event):
         try:
             user_input = event.pattern_match.group(1).strip()
@@ -60,7 +60,7 @@ def register(client):
             await event.reply(translations['error_occurred'].format(error=str(e)))
             print(f"Error in add_whitelist: {str(e)}")
 
-    @client.on(events.NewMessage(pattern=r'^\.rmwl(?: |$)(.*)', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"rmwl(?: |$)(.*)", r""), outgoing=True))
     async def remove_whitelist(event):
         try:
             user_input = event.pattern_match.group(1).strip()

@@ -1,5 +1,6 @@
 from telethon import events
 from translations import translations
+from utils.config import command_pattern
 
 async def leave_group(event, client, silent=False):
     try:
@@ -20,14 +21,14 @@ async def leave_group(event, client, silent=False):
         await event.respond(translations.get('error_occurred', 'An error occurred: {error}').format(error=str(e)))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.leave$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"leave"), outgoing=True))
     async def leave_handler(event):
         await leave_group(event, client, silent=False)
 
-    @client.on(events.NewMessage(pattern=r'^\.kickme$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"kickme"), outgoing=True))
     async def kickme_handler(event):
         await leave_group(event, client, silent=False)
 
-    @client.on(events.NewMessage(pattern=r'^\.silentleave$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"silentleave"), outgoing=True))
     async def silent_leave_handler(event):
         await leave_group(event, client, silent=True)

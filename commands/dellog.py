@@ -1,6 +1,7 @@
 import os
 from telethon import TelegramClient, events
 from translations import translations
+from utils.config import command_pattern
 
 async def delete_log(event):
     try:
@@ -14,6 +15,6 @@ async def delete_log(event):
         await event.respond(translations['error_occurred'].format(error=str(e)))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.dellog$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"dellog"), outgoing=True))
     async def handler(event):
         await delete_log(event)

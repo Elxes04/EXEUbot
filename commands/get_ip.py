@@ -1,6 +1,7 @@
 import asyncio
 from telethon import events
 from ipwhois import IPWhois
+from utils.config import command_pattern
 
 async def get_ip_info(event, client):
     command_args = event.message.text.split(' ')
@@ -21,6 +22,6 @@ async def get_ip_info(event, client):
         await event.edit("Please provide an IP address or domain after the `.ip` command.")
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.ip\s+\S+$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"ip\s+\S+"), outgoing=True))
     async def handler(event):
         await get_ip_info(event, client)

@@ -1,4 +1,5 @@
 from telethon import events
+from utils.config import command_pattern
 
 async def binary_to_text(event, client):
     binary_text = event.raw_text.split(" ", 1)[1]
@@ -9,6 +10,6 @@ async def binary_to_text(event, client):
         await event.edit("Error converting binary to text.")
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.sbin .+', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"sbin .+", r"$"), outgoing=True))
     async def handler(event):
         await binary_to_text(event, client)

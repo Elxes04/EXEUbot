@@ -1,5 +1,6 @@
 import os
 import configparser
+import re
 from pathlib import Path
 from typing import Optional
 
@@ -27,6 +28,12 @@ class Config:
     @property
     def log_level(self) -> str:
         return os.getenv("LOG_LEVEL") or self.parser.get('var', 'log_level', fallback="info")
+
+    @property
+    def command_prefix(self) -> str:
+        prefix = os.getenv("COMMAND_PREFIX") or os.getenv("PREFIX") or self.parser.get('var', 'prefix', fallback=".")
+        prefix = prefix.strip()
+        return prefix or "."
 
     @property
     def backup_dir(self) -> str:
@@ -94,3 +101,8 @@ class Config:
         return str(abs_path)
 
 config = Config()
+
+
+def command_pattern(command: str, suffix: str = r"$") -> str:
+    prefix = re.escape(config.command_prefix)
+    return rf"^{prefix}{command}{suffix}"

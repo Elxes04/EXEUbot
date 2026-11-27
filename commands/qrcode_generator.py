@@ -2,6 +2,7 @@ import qrcode
 import io
 from telethon import TelegramClient, events
 from translations import translations
+from utils.config import command_pattern
 
 async def generate_qr(event, content):
     try:
@@ -28,7 +29,7 @@ async def generate_qr(event, content):
         print(str(e))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.qrcode (.+)$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"qrcode (.+)"), outgoing=True))
     async def handler(event):
         content = event.pattern_match.group(1)
         await generate_qr(event, content)

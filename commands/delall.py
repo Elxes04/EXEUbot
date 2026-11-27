@@ -2,6 +2,7 @@ import asyncio
 from telethon import events
 from telethon.errors import FloodWaitError
 from translations import translations
+from utils.config import command_pattern
 
 async def delete_all_messages(event, client):
     chat_id = event.chat_id
@@ -30,6 +31,6 @@ async def delete_all_messages(event, client):
             print(translations['error_occurred'].format(error=str(e)))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.delall$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"delall"), outgoing=True))
     async def handler(event):
         await delete_all_messages(event, client)

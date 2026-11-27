@@ -3,7 +3,7 @@ import asyncio
 import requests
 from telethon import TelegramClient, events
 from translations import translations
-from utils.config import config
+from utils.config import config, command_pattern
 
 API_KEY = config.weather_api_key
 
@@ -44,7 +44,7 @@ async def get_weather(city_name):
 # Command to manage weather
 async def weather_command(event):
     message = event.raw_text
-    city_name = message.split('.wt', maxsplit=1)[1].strip()
+    city_name = message[len(config.command_prefix + "wt"):].strip()
 
     if not city_name:
         await event.edit(translations['ask_city'])
@@ -54,6 +54,6 @@ async def weather_command(event):
     await event.edit(weather_info)
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.wt .+', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"wt .+", r"$"), outgoing=True))
     async def handler(event):
         await weather_command(event)

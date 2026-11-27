@@ -6,6 +6,7 @@ from telethon.tl.functions.account import UpdateProfileRequest
 from telethon.tl.functions.photos import UploadProfilePhotoRequest
 from telethon.tl.types import User
 from translations import translations
+from utils.config import command_pattern
 
 async def copy_info(event, client):
     try:
@@ -76,6 +77,6 @@ async def copy_info(event, client):
         print(f"Error in copy_info: {str(e)}")
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.copy\s+(\S+)$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"copy\s+(\S+)"), outgoing=True))
     async def handler(event):
         await copy_info(event, client)

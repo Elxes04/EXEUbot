@@ -5,11 +5,12 @@ import re
 import json
 import os
 from translations import translations
+from utils.config import config, command_pattern
 
 async def shorten_url(event):
     
     message = event.message.message
-    match = re.search(r'\.short\s+(\S+)', message)
+    match = re.search(re.escape(config.command_prefix) + r"short\s+(\S+)", message)
     if match:
         url_to_shorten = match.group(1)
         try:
@@ -27,6 +28,6 @@ async def shorten_url(event):
         await event.reply(translations["provide_url_to_shorten"])
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.short\s+\S+', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"short\s+\S+", r".*"), outgoing=True))
     async def handler(event):
         await shorten_url(event)

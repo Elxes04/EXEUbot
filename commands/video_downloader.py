@@ -5,7 +5,7 @@ from telethon import TelegramClient, events
 import yt_dlp as youtube_dl
 from translations import translations
 from urllib.parse import urlparse, parse_qs
-from utils.config import config
+from utils.config import config, command_pattern
 
 def check_ffmpeg():
     """Check if ffmpeg is installed on the system"""
@@ -179,7 +179,7 @@ async def download_video(event, url):
 
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.dlyt (.+)$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"dlyt (.+)"), outgoing=True))
     async def handler(event):
         url = event.pattern_match.group(1)
         await download_video(event, url)

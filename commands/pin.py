@@ -1,6 +1,7 @@
 from telethon import events
 from telethon.errors import ChatAdminRequiredError
 from translations import translations
+from utils.config import command_pattern
 
 async def pin_message(event, client):
     if not event.reply_to_msg_id:
@@ -41,10 +42,10 @@ async def unpin_message(event, client):
         await event.edit(f"❌ Error unpinning message: {str(e)}")
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.pin(?:\s+(silent|loud))?$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"pin(?:\s+(silent|loud))?"), outgoing=True))
     async def pin_handler(event):
         await pin_message(event, client)
 
-    @client.on(events.NewMessage(pattern=r'^\.unpin(?:\s+(all))?$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"unpin(?:\s+(all))?"), outgoing=True))
     async def unpin_handler(event):
         await unpin_message(event, client)

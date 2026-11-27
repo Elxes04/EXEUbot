@@ -1,6 +1,7 @@
 import os
 import re
 from telethon import TelegramClient, events
+from utils.config import command_pattern
 from telethon.tl.types import User, Channel, Chat
 from telethon.tl.functions.users import GetFullUserRequest
 from translations import translations
@@ -184,6 +185,6 @@ async def userinfo(event):
         print(f"Error in userinfo: {str(e)}")
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.infouser', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"infouser", r".*"), outgoing=True))
     async def handler(event):
         await userinfo(event)

@@ -2,6 +2,7 @@ import asyncio
 from faker import Faker
 from telethon import events
 from utils.loading_animation import loading_animation
+from utils.config import command_pattern
 
 fake = Faker()
 
@@ -47,6 +48,6 @@ async def hack(event):
         print(str(e))
 
 def register(client):
-    @client.on(events.NewMessage(pattern=r'^\.hack$', outgoing=True))
+    @client.on(events.NewMessage(pattern=command_pattern(r"hack"), outgoing=True))
     async def handler(event):
         await hack(event)

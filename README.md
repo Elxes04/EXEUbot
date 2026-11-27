@@ -65,17 +65,11 @@ Type `.help` in any chat to view the interactive commands menu!
 - Based on the powerful Telethon library
 - Regular updates and active community support
 
-## Translation Status
-
-[![Translation Status](https://hosted.weblate.org/widget/exeubot/translations/multi-blue.svg)](https://hosted.weblate.org/engage/exeubot/)
-
-We need your help to translate EXEUbot into different languages! If you are fluent in a language other than English, please consider contributing to our translation efforts. Visit our [Weblate page](https://hosted.weblate.org/engage/exeubot/) to get started.
-
 ## Roadmap
 
 - [ ] Plugins repository (coming soon)
 - [ ] Ability to enable/disable a module from the config.ini file
-- [ ] Ability to change commands prefix in config.ini file
+- [X] Ability to change commands prefix in config.ini file
 
 ## Contributing
 
@@ -87,5 +81,3 @@ We welcome contributions from the community! If you would like to contribute, pl
 > This software is completely free and open-source. If you find it valuable, please consider making a donation and to star the repo to support our work.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=EXE-Official/EXEUbot&type=Date)](https://star-history.com/#EXE-Official/EXEUbot&Date)
-
-<a href="https://polar.sh/EXE-Official"><picture><source media="(prefers-color-scheme: dark)" srcset="https://polar.sh/embed/subscribe.svg?org=EXE-Official&label=Subscribe&darkmode"><img alt="Subscribe on Polar" src="https://polar.sh/embed/subscribe.svg?org=EXE-Official&label=Subscribe"></picture></a>
