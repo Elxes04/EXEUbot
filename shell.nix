@@ -21,7 +21,6 @@ pkgs.mkShell {
 
   shellHook = ''
     export POETRY_VIRTUALENVS_IN_PROJECT=true
-    export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath [ pkgs.zlib pkgs.openssl pkgs.libffi ]}:$LD_LIBRARY_PATH"
 
     echo "=== EXEUbot Development Shell ==="
     echo "Python: $(python3 --version)"

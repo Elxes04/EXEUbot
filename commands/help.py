@@ -15,13 +15,18 @@ HELP_MESSAGE = """
 • `.wt <city>` - Current weather information
 • `.qrcode <text>` - Generate QR code image
 • `.timer <N>[h|m|s] <reason>` - Set a countdown timer
+• `.paste [text]` - Upload text/file to pastebin
+• `.tr [lang] [text]` - Translate text via Google Translate
 
 📥 **Media & Chat**
 • `.dlyt <url>` - Download video via yt-dlp
 • `.copy <username>` - Clone user profile
 • `.dm <username> <message>` - Send DM to user
 • `.delall` - Delete messages in chat
-• `.leave` - Leave group dialog
+• `.pin [silent]` - Pin replied message
+• `.unpin [all]` - Unpin replied or latest message
+• `.leave` / `.kickme` - Leave group dialog
+• `.silentleave` - Silently leave without notification or trace
 
 🎭 **Fun & Encoding**
 • `.hack` - Simulate hacking animation
