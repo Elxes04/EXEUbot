@@ -42,14 +42,19 @@ def clean_url(url: str) -> str:
 
 
 async def download_video(event, url):
+    status_msg = None
+    file_path = None
+    video_title = "video"
+
     try:
         # Validate URL
         if not url or not url.strip():
-            await event.reply(translations['error_downloading_video'].format(error="Invalid URL provided"))
+            await event.edit(translations['error_downloading_video'].format(error="Invalid URL provided"))
             return
 
-        # Clean the URL before passing it to yt-dlp
+        # Edit the trigger message to show downloading status
         url = clean_url(url.strip())
+        await event.edit(translations['video_downloading'].format(url=url))
 
         # Load downloader preferences from config
         downloads_dir = config.downloader_dir
@@ -71,7 +76,7 @@ async def download_video(event, url):
             'format': format_selector,
             'noplaylist': True,
             'ignoreerrors': False,
-            'no_warnings': False,
+            'no_warnings': True,
             'prefer_ffmpeg': ffmpeg_available,
             'nocheckcertificate': True,
             'geo_bypass': True,
@@ -91,36 +96,27 @@ async def download_video(event, url):
             ydl_opts['cookiefile'] = cookies_path
 
         with youtube_dl.YoutubeDL(ydl_opts) as ydl:
-            # Extract video info and download (run in thread to not block event loop)
             try:
-                print(f"DEBUG: Extracting and downloading URL: {url}")
                 info_dict = await asyncio.to_thread(ydl.extract_info, url, download=True)
-                print(f"DEBUG: Info dict extracted: {info_dict is not None}")
             except Exception as e:
-                print(f"DEBUG: Error during download: {str(e)}")
-                await event.reply(translations['error_downloading_video'].format(error=f"Error downloading: {str(e)}"))
+                await event.edit(translations['error_downloading_video'].format(error=str(e)))
                 return
 
             if not info_dict:
-                print("DEBUG: No info dict returned")
-                await event.reply(translations['error_downloading_video'].format(error="Unable to extract video information"))
+                await event.edit(translations['error_downloading_video'].format(error="Unable to extract video information"))
                 return
 
             video_title = info_dict.get('title', 'video')
-            print(f"DEBUG: Video title: {video_title}")
 
             # Locate the exact downloaded file
-            file_path = None
             req_downloads = info_dict.get('requested_downloads')
             if req_downloads and isinstance(req_downloads, list) and req_downloads[0].get('filepath'):
                 candidate = req_downloads[0]['filepath']
                 if os.path.exists(candidate):
                     file_path = candidate
-                    print(f"DEBUG: Found file via requested_downloads: {file_path}")
 
             if not file_path and info_dict.get('_filename') and os.path.exists(info_dict['_filename']):
                 file_path = info_dict['_filename']
-                print(f"DEBUG: Found file via _filename: {file_path}")
 
             if not file_path:
                 try:
@@ -129,10 +125,9 @@ async def download_video(event, url):
                     for ext in ('.mp4', '.webm', '.mkv', '.avi', '.mov'):
                         if os.path.exists(base + ext):
                             file_path = base + ext
-                            print(f"DEBUG: Found file via prepare_filename variant: {file_path}")
                             break
-                except Exception as e:
-                    print(f"DEBUG: Error checking prepare_filename: {str(e)}")
+                except Exception:
+                    pass
 
             # Fallback: search newest video file in downloads directory
             if not file_path and os.path.exists(downloads_dir):
@@ -144,52 +139,43 @@ async def download_video(event, url):
                     ]
                     if candidates:
                         file_path = max(candidates, key=os.path.getmtime)
-                        print(f"DEBUG: Found newest file in downloads dir: {file_path}")
-                except Exception as e:
-                    print(f"DEBUG: Error searching downloads dir: {str(e)}")
-
-        # Final check for file existence
-        print(f"DEBUG: Final file_path: {file_path}")
-        print(f"DEBUG: File exists: {file_path and os.path.exists(file_path) if file_path else False}")
+                except Exception:
+                    pass
 
         if file_path and os.path.exists(file_path):
             try:
-                print("DEBUG: Sending file...")
-                await event.reply(translations['video_downloaded_successfully'].format(video_title=video_title))
+                # Edit message to show sending status
+                await event.edit(translations['video_sending'].format(video_title=video_title))
                 is_mp4 = file_path.lower().endswith('.mp4')
                 await event.client.send_file(
                     event.chat_id,
                     file_path,
-                    caption=f"{translations['video'].format(video_title=video_title)}",
+                    caption=translations['video'].format(video_title=video_title),
                     supports_streaming=is_mp4
                 )
+                # Delete the status message once the video is sent
+                await event.delete()
                 if not keep_downloaded:
                     os.remove(file_path)
-                    print("DEBUG: File sent and removed successfully")
-                else:
-                    print(f"DEBUG: File kept on disk at {file_path}")
             except Exception as e:
-                print(f"DEBUG: Error sending file: {str(e)}")
-                await event.reply(translations['error_downloading_video'].format(error=f"Error sending file: {str(e)}"))
+                await event.edit(translations['error_downloading_video'].format(error=f"Error sending file: {str(e)}"))
         else:
-            print("DEBUG: File not found after download")
-            await event.reply(translations['error_downloading_video'].format(error="File not found after download"))
+            await event.edit(translations['error_downloading_video'].format(error="File not found after download"))
 
     except youtube_dl.utils.DownloadError as e:
         error_msg = str(e)
         if "Video unavailable" in error_msg:
-            await event.reply(translations['error_downloading_video'].format(error="Video unavailable or private"))
+            msg = translations['error_downloading_video'].format(error="Video unavailable or private")
         elif "Sign in" in error_msg:
-            await event.reply(translations['error_downloading_video'].format(error="Video requires login. Try adding valid cookies."))
+            msg = translations['error_downloading_video'].format(error="Video requires login. Try adding valid cookies.")
         elif "This video is not available" in error_msg:
-            await event.reply(translations['error_downloading_video'].format(error="Video not available in this region"))
+            msg = translations['error_downloading_video'].format(error="Video not available in this region")
         else:
-            await event.reply(translations['error_downloading_video'].format(error=f"Download error: {error_msg}"))
-        print(f"DownloadError: {error_msg}")
+            msg = translations['error_downloading_video'].format(error=f"Download error: {error_msg}")
+        await event.edit(msg)
 
     except Exception as e:
-        await event.reply(translations['error_downloading_video'].format(error=f"Generic error: {str(e)}"))
-        print(f"Exception: {str(e)}")
+        await event.edit(translations['error_downloading_video'].format(error=str(e)))
 
 
 def register(client):
